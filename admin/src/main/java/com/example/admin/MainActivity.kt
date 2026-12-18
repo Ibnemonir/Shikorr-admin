@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
 
         splashScreen.setKeepOnScreenCondition { viewModel.uiState.value.showSystemSplash }
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(0xFF0F3D1A.toInt()),
+            statusBarStyle = SystemBarStyle.dark(0xFF0F4C3A.toInt()),
             navigationBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE),
         )
 

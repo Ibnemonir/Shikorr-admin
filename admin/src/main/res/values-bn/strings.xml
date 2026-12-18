@@ -2,13 +2,92 @@
 <resources>
     <string name="app_name">Shikorr Admin</string>
     <string name="admin_logo_desc">শিকড় অ্যাডমিন লোগো</string>
-    <string name="admin_subtitle">অ্যাডমিন কন্ট্রোল প্যানেল</string>
-    <string name="loading_admin_message">শিকড় অ্যাডমিন চালু হচ্ছে…</string>
+    <string name="admin_header_title">শিকড় Shikorr Admin</string>
+    <string name="admin_subtitle">shikorr.com • Smart API Control</string>
+    <string name="loading_admin_message">শিকড় স্মার্ট অ্যাডমিন চালু হচ্ছে…</string>
+
+    <!-- Top Mode Badges & Actions -->
+    <string name="mode_demo">Demo Mode</string>
+    <string name="mode_testing">সংযোগ যাচাই হচ্ছে…</string>
+    <string name="mode_live">Live API Connected</string>
+    <string name="action_api_settings">API Settings</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_smart_hub">স্মার্ট কন্ট্রোল</string>
+    <string name="nav_web_panel">ওয়েব প্যানেল</string>
     <string name="nav_dashboard">ড্যাশবোর্ড</string>
     <string name="nav_orders">অর্ডার</string>
     <string name="nav_upload">পোস্ট/পণ্য</string>
     <string name="nav_notifications">নোটিফিকেশন</string>
     <string name="nav_tools">টুলস</string>
+
+    <!-- KPI Cards -->
+    <string name="kpi_sales_title">আজকের বিক্রি</string>
+    <string name="kpi_sales_value">৳%1$s</string>
+    <string name="kpi_sales_sub">COD + 5%% bKash Advance</string>
+    <string name="kpi_orders_title">মোট অর্ডার</string>
+    <string name="kpi_orders_sub">সারা বাংলাদেশ</string>
+    <string name="kpi_pending_title">পেন্ডিং অর্ডার</string>
+    <string name="kpi_pending_sub">দ্রুত কনফার্ম করুন</string>
+    <string name="kpi_low_stock_title">স্টক কম (≤৫)</string>
+    <string name="kpi_low_stock_sub">রিস্টক প্রয়োজন</string>
+
+    <!-- Smart Control Section Tabs -->
+    <string name="tab_smart_orders">অর্ডার ম্যানেজার</string>
+    <string name="tab_smart_products">পণ্য ও ক্রাফট</string>
+    <string name="tab_smart_flash">ফ্ল্যাশ সেল</string>
+    <string name="tab_smart_health">হেলথ ও সেবা</string>
+
+    <!-- Orders Tab -->
+    <string name="orders_section_title">সাম্প্রতিক অর্ডারসমূহ</string>
+    <string name="orders_search_hint">ফোন বা নাম দিয়ে খুঁজুন…</string>
+    <string name="filter_all_status">সব স্ট্যাটাস</string>
+    <string name="orders_empty_title">কোনো অর্ডার পাওয়া যায়নি</string>
+    <string name="orders_empty_sub">সার্চ বা স্ট্যাটাস ফিল্টার পরিবর্তন করে আবার দেখুন।</string>
+    <string name="order_total_label">৳%1$d</string>
+    <string name="order_status_updated">অর্ডার %1$s স্ট্যাটাস "%2$s" করা হয়েছে</string>
+
+    <!-- Products & Flash Sale Tabs -->
+    <string name="products_section_title">পণ্য, অর্গানিক ও শিকড় ক্রাফট</string>
+    <string name="add_product_btn">+ নতুন পণ্য যোগ করুন</string>
+    <string name="add_product_dialog_title">নতুন পণ্য যোগ করুন</string>
+    <string name="product_name_label">পণ্যের নাম লিখুন</string>
+    <string name="product_category_label">ক্যাটাগরি</string>
+    <string name="product_price_label">দাম (টাকায়)</string>
+    <string name="product_stock_label">স্টক সংখ্যা</string>
+    <string name="product_added_message">"%1$s" যোগ করা হয়েছে</string>
+    <string name="product_invalid_message">অনুগ্রহ করে পণ্যের নাম ও সঠিক দাম দিন।</string>
+    <string name="stock_label">স্টক: %1$d</string>
+    <string name="flash_on">Flash ON</string>
+    <string name="flash_off">Flash OFF</string>
+    <string name="flash_turn_on">চালু করুন</string>
+    <string name="flash_turn_off">বন্ধ করুন</string>
+    <string name="flash_section_title">ফ্ল্যাশ সেল কন্ট্রোল</string>
+    <string name="flash_section_sub">কোন পণ্যে ছাড় চালু আছে তা এখান থেকে দ্রুত নিয়ন্ত্রণ করতে পারবেন।</string>
+    <string name="flash_price_label">মূল্য: ৳%1$d</string>
+
+    <!-- Health & Services Tab -->
+    <string name="health_section_title">Hospital, Clinic &amp; Care Requests</string>
+    <string name="health_doctor_title">ডাক্তার অ্যাপয়েন্টমেন্ট</string>
+    <string name="health_doctor_sub">আজকের অনুরোধ: ২টি (Confirmed)</string>
+    <string name="health_ambulance_title">জরুরি অ্যাম্বুলেন্স</string>
+    <string name="health_ambulance_sub">ব্রাহ্মণবাড়িয়া ও ঢাকা রুটে স্ট্যান্ডবাই</string>
+    <string name="health_nursing_title">হোম নার্সিং ও কেয়ারটেকার</string>
+    <string name="health_nursing_sub">সক্রিয় রিকোয়েস্ট: ১টি</string>
+
+    <!-- API Settings Modal -->
+    <string name="api_settings_title">API সংযোগ সেটিংস</string>
+    <string name="api_base_url_label">API Base URL</string>
+    <string name="api_bearer_token_label">Admin Bearer Token</string>
+    <string name="api_token_placeholder">Laravel API Token বসান</string>
+    <string name="api_demo_toggle_label">Demo Mode চালু রাখুন (API ছাড়া পরীক্ষা করার জন্য)</string>
+    <string name="api_save_and_test">সেভ ও টেস্ট</string>
+    <string name="api_saved_demo">Demo Mode সেভ হয়েছে। আপনি এখন অফলাইন/নমুনা ডেটা দিয়ে ট্রাই করতে পারবেন।</string>
+    <string name="api_connected_msg">সফলভাবে shikorr.com API-এর সাথে সংযুক্ত হয়েছে!</string>
+    <string name="api_connect_failed_msg">API এখনো লাইভ পাওয়া যায়নি (%1$s) — Demo Mode-এ কাজ চালিয়ে যেতে পারেন।</string>
+    <string name="api_invalid_url">অনুগ্রহ করে সঠিক https://shikorr.com/… API লিংক দিন।</string>
+
+    <!-- WebView & Tools -->
     <string name="action_reload">রিফ্রেশ</string>
     <string name="action_desktop_mode">ডেস্কটপ ভিউ</string>
     <string name="action_mobile_mode">মোবাইল ভিউ</string>
@@ -23,7 +102,7 @@
     <string name="action_save">সেভ করুন</string>
     <string name="action_cancel">বাতিল</string>
     <string name="offline_title">ইন্টারনেট সংযোগ নেই</string>
-    <string name="offline_subtitle">শিকড় অ্যাডমিন প্যানেল ব্যবহার করতে ওয়াই-ফাই বা মোবাইল ডেটা চালু করুন।</string>
+    <string name="offline_subtitle">ওয়েব প্যানেল খুলতে ওয়াই-ফাই বা মোবাইল ডেটা চালু করুন। স্মার্ট কন্ট্রোল Demo Mode-এ অফলাইনেও কাজ করে।</string>
     <string name="page_error_title">অ্যাডমিন পেজ লোড করা যায়নি</string>
     <string name="page_error_subtitle">টুলস থেকে সঠিক অ্যাডমিন লিংক যাচাই করুন অথবা আবার চেষ্টা করুন।</string>
     <string name="ssl_error_title">নিরাপদ সংযোগ প্রয়োজন</string>
@@ -33,15 +112,15 @@
     <string name="admin_url_saved">অ্যাডমিন লিংক সেভ হয়েছে</string>
     <string name="shortcut_pinned_message">বর্তমান পেজটি "%1$s" বাটনে সেট হয়েছে</string>
     <string name="shortcut_not_pinned_title">%1$s পেজ সেট করুন</string>
-    <string name="shortcut_not_pinned_body">প্রথমে অ্যাডমিন প্যানেলে আপনার "%1$s" পেজটি খুলুন, তারপর নিচের "এই পেজটি পিন করুন" বাটনে চাপলে ভবিষ্যতে ১ ক্লিকেই খুলতে পারবেন।</string>
+    <string name="shortcut_not_pinned_body">প্রথমে ওয়েব প্যানেলে আপনার "%1$s" পেজটি খুলুন, তারপর নিচের "এই পেজটি এখানে পিন করুন" বাটনে চাপুন।</string>
     <string name="pin_current_page">এই পেজটি এখানে পিন করুন</string>
     <string name="open_dashboard_first">অ্যাডমিন হোমে যান</string>
     <string name="tools_sheet_title">অ্যাডমিন কন্ট্রোল ও শর্টকাট</string>
-    <string name="admin_login_url_label">অ্যাডমিন লগইন / ড্যাশবোর্ড লিংক</string>
-    <string name="pinned_shortcuts_title">দ্রুত শর্টকাট বাটন সেটআপ</string>
-    <string name="pin_for_orders">বর্তমান পেজ "অর্ডার" বাটনে সেট করুন</string>
-    <string name="pin_for_upload">বর্তমান পেজ "পোস্ট/পণ্য" বাটনে সেট করুন</string>
-    <string name="pin_for_notifications">বর্তমান পেজ "নোটিফিকেশন" বাটনে সেট করুন</string>
+    <string name="admin_login_url_label">অ্যাডমিন ওয়েব প্যানেল লিংক</string>
+    <string name="pinned_shortcuts_title">ওয়েব প্যানেল শর্টকাট</string>
+    <string name="pin_for_orders">বর্তমান পেজ "অর্ডার" শর্টকাটে সেট করুন</string>
+    <string name="pin_for_upload">বর্তমান পেজ "পোস্ট/পণ্য" শর্টকাটে সেট করুন</string>
+    <string name="pin_for_notifications">বর্তমান পেজ "নোটিফিকেশন" শর্টকাটে সেট করুন</string>
     <string name="display_controls_title">বড় লেখা ও ভিউ সেটিংস</string>
     <string name="desktop_mode_desc">বড় অর্ডার টেবিল ও প্রোডাক্ট ফর্ম সহজে দেখার জন্য</string>
     <string name="notifications_sheet_title">অ্যাডমিন নোটিফিকেশন সেন্টার</string>

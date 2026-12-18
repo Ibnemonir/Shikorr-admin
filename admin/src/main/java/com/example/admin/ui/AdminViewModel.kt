@@ -4,8 +4,18 @@ import android.app.Application
 import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.admin.R
 import com.example.admin.connectivity.AdminNetworkMonitor
+import com.example.admin.data.AdminOrder
 import com.example.admin.data.AdminPreferences
+import com.example.admin.data.AdminProduct
+import com.example.admin.data.ApiCallResult
+import com.example.admin.data.ApiConnectionMode
+import com.example.admin.data.OrderFilter
+import com.example.admin.data.OrderStatus
+import com.example.admin.data.SmartAdminApiClient
+import com.example.admin.data.SmartAdminLogic
+import com.example.admin.data.SmartSectionTab
 import com.example.admin.notifications.AdminNotificationManager
 import com.example.admin.webview.AdminWebConfig
 import kotlinx.coroutines.delay
@@ -27,7 +37,8 @@ enum class AdminLoadFailure {
 }
 
 enum class AdminTab {
-    DASHBOARD,
+    SMART_HUB,
+    WEB_PANEL,
     ORDERS,
     UPLOAD,
     ALERTS,
@@ -42,9 +53,18 @@ data class AdminUiState(
     val currentUrl: String,
     val initialUrl: String,
     val pageTitle: String = "",
-    val activeTab: AdminTab = AdminTab.DASHBOARD,
+    val activeTab: AdminTab = AdminTab.SMART_HUB,
+    val smartTab: SmartSectionTab = SmartSectionTab.ORDERS,
+    val orders: List<AdminOrder> = SmartAdminLogic.defaultDemoOrders(),
+    val products: List<AdminProduct> = SmartAdminLogic.defaultDemoProducts(),
+    val orderSearchQuery: String = "",
+    val orderFilter: OrderFilter = OrderFilter.ALL,
+    val apiBaseUrl: String = AdminPreferences.DEFAULT_API_BASE_URL,
+    val apiBearerToken: String = "",
+    val isDemoMode: Boolean = true,
+    val apiConnectionMode: ApiConnectionMode = ApiConnectionMode.DEMO_MODE,
     val progress: Int = 0,
-    val isLoading: Boolean = true,
+    val isLoading: Boolean = false,
     val isOnline: Boolean = true,
     val failureType: AdminLoadFailure = AdminLoadFailure.NONE,
     val canGoBack: Boolean = false,
@@ -58,7 +78,19 @@ data class AdminUiState(
     val rendererCrashCount: Int = 0,
     val useSoftwareLayerFallback: Boolean = false,
     val isRendererRecoveryPending: Boolean = false,
-)
+) {
+    val filteredOrders: List<AdminOrder>
+        get() = SmartAdminLogic.filterOrders(orders, orderSearchQuery, orderFilter)
+
+    val pendingOrdersCount: Int
+        get() = SmartAdminLogic.countPendingOrders(orders)
+
+    val lowStockCount: Int
+        get() = SmartAdminLogic.countLowStockProducts(products)
+
+    val todaySalesAmount: Int
+        get() = SmartAdminLogic.computeTodaySalesDisplay(orders, isDemoMode)
+}
 
 sealed interface AdminUiEvent {
     data class ShowMessage(val message: String) : AdminUiEvent
@@ -70,8 +102,11 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
 
     private val prefs = AdminPreferences(application)
     private val networkMonitor = AdminNetworkMonitor(application)
+    private val apiClient = SmartAdminApiClient()
 
     private val initialBaseUrl = prefs.getAdminBaseUrl()
+    private val savedDemo = prefs.isDemoMode()
+    private val savedToken = prefs.getApiBearerToken()
 
     private val _uiState = MutableStateFlow(
         AdminUiState(
@@ -81,8 +116,12 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
             notificationsUrl = prefs.getNotificationsUrl(),
             currentUrl = initialBaseUrl,
             initialUrl = initialBaseUrl,
+            apiBaseUrl = prefs.getApiBaseUrl(),
+            apiBearerToken = savedToken,
+            isDemoMode = savedDemo || savedToken.isBlank(),
+            apiConnectionMode = ApiConnectionMode.DEMO_MODE,
             isOnline = networkMonitor.isOnline.value,
-            failureType = if (networkMonitor.isOnline.value) AdminLoadFailure.NONE else AdminLoadFailure.OFFLINE,
+            failureType = AdminLoadFailure.NONE,
             isDesktopMode = prefs.isDesktopMode(),
             textZoomPercent = prefs.getTextZoomPercent(),
             hasNotificationPermission = AdminNotificationManager.hasNotificationPermission(application),
@@ -106,7 +145,7 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
                     state.copy(
                         isOnline = online,
                         failureType = when {
-                            !online && state.failureType == AdminLoadFailure.NONE && state.isLoading ->
+                            !online && state.activeTab != AdminTab.SMART_HUB && state.failureType == AdminLoadFailure.NONE && state.isLoading ->
                                 AdminLoadFailure.OFFLINE
                             online && state.failureType == AdminLoadFailure.OFFLINE ->
                                 AdminLoadFailure.NONE
@@ -114,33 +153,171 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
                         },
                     )
                 }
-                if (online && (wasOffline || wasFailureOffline)) {
+                if (online && (wasOffline || wasFailureOffline) && _uiState.value.activeTab != AdminTab.SMART_HUB) {
                     _events.tryEmit(AdminUiEvent.ReloadCurrentPage)
                 }
             }
         }
 
         viewModelScope.launch {
-            delay(250L)
+            delay(200L)
             _uiState.update { it.copy(showSystemSplash = false) }
-            delay(1750L)
+            delay(750L)
             _uiState.update { it.copy(showBrandOverlay = false) }
+        }
+    }
+
+    fun selectSmartTab(tab: SmartSectionTab) {
+        _uiState.update { it.copy(smartTab = tab) }
+    }
+
+    fun updateOrderSearch(query: String) {
+        _uiState.update { it.copy(orderSearchQuery = query) }
+    }
+
+    fun updateOrderFilter(filter: OrderFilter) {
+        _uiState.update { it.copy(orderFilter = filter) }
+    }
+
+    fun updateOrderStatus(orderId: String, newStatus: OrderStatus) {
+        _uiState.update { state ->
+            state.copy(
+                orders = state.orders.map { if (it.id == orderId) it.copy(status = newStatus) else it },
+            )
+        }
+        val app = getApplication<Application>()
+        postMessage(app.getString(R.string.order_status_updated, orderId, newStatus.displayLabel))
+
+        val state = _uiState.value
+        if (!state.isDemoMode && state.apiBearerToken.isNotBlank()) {
+            viewModelScope.launch {
+                apiClient.updateOrderStatus(state.apiBaseUrl, state.apiBearerToken, orderId, newStatus)
+            }
+        }
+    }
+
+    fun addProduct(name: String, category: String, price: Int, stock: Int) {
+        val cleanName = name.trim()
+        if (cleanName.isEmpty() || price <= 0) {
+            postMessage(getApplication<Application>().getString(R.string.product_invalid_message))
+            return
+        }
+        val newProduct = AdminProduct(
+            id = System.currentTimeMillis(),
+            name = cleanName,
+            category = category.ifBlank { "Shikorr Craft" },
+            price = price,
+            stock = stock.coerceAtLeast(0),
+            isFlash = false,
+        )
+        _uiState.update { it.copy(products = listOf(newProduct) + it.products) }
+        postMessage(getApplication<Application>().getString(R.string.product_added_message, cleanName))
+    }
+
+    fun toggleProductFlash(productId: Long) {
+        var updatedFlash = false
+        _uiState.update { state ->
+            state.copy(
+                products = state.products.map { product ->
+                    if (product.id == productId) {
+                        updatedFlash = !product.isFlash
+                        product.copy(isFlash = updatedFlash)
+                    } else {
+                        product
+                    }
+                },
+            )
+        }
+        val state = _uiState.value
+        if (!state.isDemoMode && state.apiBearerToken.isNotBlank()) {
+            viewModelScope.launch {
+                apiClient.toggleFlash(state.apiBaseUrl, state.apiBearerToken, productId, updatedFlash)
+            }
+        }
+    }
+
+    fun saveAndTestApiSettings(rawBaseUrl: String, rawToken: String, demoEnabled: Boolean) {
+        val app = getApplication<Application>()
+        val normalizedBase = AdminWebConfig.normalizeTrustedAdminUrl(rawBaseUrl)?.trimEnd('/')
+        if (normalizedBase == null) {
+            postMessage(app.getString(R.string.api_invalid_url))
+            return
+        }
+        val cleanToken = rawToken.trim()
+        prefs.setApiBaseUrl(normalizedBase)
+        prefs.setApiBearerToken(cleanToken)
+        prefs.setDemoMode(demoEnabled)
+
+        if (demoEnabled || cleanToken.isBlank()) {
+            _uiState.update {
+                it.copy(
+                    apiBaseUrl = normalizedBase,
+                    apiBearerToken = cleanToken,
+                    isDemoMode = true,
+                    apiConnectionMode = ApiConnectionMode.DEMO_MODE,
+                )
+            }
+            postMessage(app.getString(R.string.api_saved_demo))
+            return
+        }
+
+        _uiState.update {
+            it.copy(
+                apiBaseUrl = normalizedBase,
+                apiBearerToken = cleanToken,
+                isDemoMode = false,
+                apiConnectionMode = ApiConnectionMode.TESTING,
+            )
+        }
+
+        viewModelScope.launch {
+            when (val pingResult = apiClient.ping(normalizedBase, cleanToken)) {
+                is ApiCallResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isDemoMode = false,
+                            apiConnectionMode = ApiConnectionMode.LIVE_CONNECTED,
+                        )
+                    }
+                    postMessage(app.getString(R.string.api_connected_msg))
+                    syncLiveDataIfAvailable(normalizedBase, cleanToken)
+                }
+                is ApiCallResult.Error -> {
+                    prefs.setDemoMode(true)
+                    _uiState.update {
+                        it.copy(
+                            isDemoMode = true,
+                            apiConnectionMode = ApiConnectionMode.DEMO_MODE,
+                        )
+                    }
+                    postMessage(app.getString(R.string.api_connect_failed_msg, pingResult.message))
+                }
+            }
+        }
+    }
+
+    private suspend fun syncLiveDataIfAvailable(baseUrl: String, token: String) {
+        val ordersResult = apiClient.fetchOrders(baseUrl, token)
+        if (ordersResult is ApiCallResult.Success && ordersResult.data.isNotEmpty()) {
+            _uiState.update { it.copy(orders = ordersResult.data) }
+        }
+        val productsResult = apiClient.fetchProducts(baseUrl, token)
+        if (productsResult is ApiCallResult.Success && productsResult.data.isNotEmpty()) {
+            _uiState.update { it.copy(products = productsResult.data) }
         }
     }
 
     fun applyDeepLinkUrl(url: String?) {
         val normalized = AdminWebConfig.normalizeTrustedAdminUrl(url) ?: return
-        val hadLoadedBefore = !_uiState.value.showBrandOverlay
         _uiState.update {
             it.copy(
+                activeTab = AdminTab.WEB_PANEL,
                 initialUrl = normalized,
                 currentUrl = normalized,
                 failureType = if (it.isOnline) AdminLoadFailure.NONE else AdminLoadFailure.OFFLINE,
             )
         }
-        if (hadLoadedBefore) {
-            _events.tryEmit(AdminUiEvent.NavigateToUrl(normalized))
-        }
+        _events.tryEmit(AdminUiEvent.NavigateToUrl(normalized))
     }
 
     fun refreshNotificationPermission() {
@@ -155,7 +332,7 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
             it.copy(
                 adminBaseUrl = normalized,
                 currentUrl = normalized,
-                activeTab = AdminTab.DASHBOARD,
+                activeTab = AdminTab.WEB_PANEL,
                 failureType = if (it.isOnline) AdminLoadFailure.NONE else AdminLoadFailure.OFFLINE,
             )
         }
@@ -178,11 +355,11 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
                 prefs.setNotificationsUrl(normalized)
                 _uiState.update { it.copy(notificationsUrl = normalized, activeTab = AdminTab.ALERTS) }
             }
-            AdminTab.DASHBOARD -> {
+            AdminTab.WEB_PANEL -> {
                 prefs.setAdminBaseUrl(normalized)
-                _uiState.update { it.copy(adminBaseUrl = normalized, activeTab = AdminTab.DASHBOARD) }
+                _uiState.update { it.copy(adminBaseUrl = normalized, activeTab = AdminTab.WEB_PANEL) }
             }
-            AdminTab.TOOLS -> return false
+            AdminTab.SMART_HUB, AdminTab.TOOLS -> return false
         }
         return true
     }
@@ -193,10 +370,23 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
             it.copy(
                 activeTab = tab,
                 currentUrl = normalized,
+                isLoading = true,
                 failureType = if (it.isOnline) AdminLoadFailure.NONE else AdminLoadFailure.OFFLINE,
             )
         }
         _events.tryEmit(AdminUiEvent.NavigateToUrl(normalized))
+    }
+
+    fun openWebPanel() {
+        val online = networkMonitor.checkNow()
+        val target = _uiState.value.currentUrl.ifBlank { _uiState.value.adminBaseUrl }
+        _uiState.update {
+            it.copy(
+                activeTab = AdminTab.WEB_PANEL,
+                isOnline = online,
+                failureType = if (online) AdminLoadFailure.NONE else AdminLoadFailure.OFFLINE,
+            )
+        }
     }
 
     fun setActiveTab(tab: AdminTab) {
@@ -224,11 +414,10 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
 
     fun onProgressChanged(newProgress: Int) {
         _uiState.update { state ->
-            val dismissOverlay = newProgress >= 65
             state.copy(
                 progress = newProgress,
                 isLoading = newProgress < 100,
-                showBrandOverlay = if (dismissOverlay) false else state.showBrandOverlay,
+                showBrandOverlay = if (newProgress >= 65) false else state.showBrandOverlay,
                 showSystemSplash = if (newProgress >= 25) false else state.showSystemSplash,
             )
         }
@@ -246,12 +435,7 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun onPageCommitVisible() {
-        _uiState.update {
-            it.copy(
-                showSystemSplash = false,
-                showBrandOverlay = false,
-            )
-        }
+        _uiState.update { it.copy(showSystemSplash = false, showBrandOverlay = false) }
     }
 
     fun onPageFinished(
@@ -261,18 +445,10 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         canGoForward: Boolean,
     ) {
         val safeUrl = url ?: _uiState.value.currentUrl
-        val inferredTab = when {
-            safeUrl == _uiState.value.ordersUrl -> AdminTab.ORDERS
-            safeUrl == _uiState.value.uploadUrl -> AdminTab.UPLOAD
-            safeUrl == _uiState.value.notificationsUrl -> AdminTab.ALERTS
-            safeUrl == _uiState.value.adminBaseUrl -> AdminTab.DASHBOARD
-            else -> _uiState.value.activeTab
-        }
         _uiState.update {
             it.copy(
                 currentUrl = safeUrl,
                 pageTitle = title.orEmpty(),
-                activeTab = inferredTab,
                 isLoading = false,
                 progress = 100,
                 canGoBack = canGoBack,
@@ -327,7 +503,6 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
             }
             return
         }
-
         if (!isForegroundResumed) {
             _uiState.update {
                 it.copy(
@@ -339,7 +514,6 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
             }
             return
         }
-
         viewModelScope.launch {
             delay(350L)
             _uiState.update {
@@ -372,12 +546,7 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
     fun retry() {
         val online = networkMonitor.checkNow()
         if (!online) {
-            _uiState.update {
-                it.copy(
-                    isOnline = false,
-                    failureType = AdminLoadFailure.OFFLINE,
-                )
-            }
+            _uiState.update { it.copy(isOnline = false, failureType = AdminLoadFailure.OFFLINE) }
             return
         }
         val wasRendererCrash = _uiState.value.failureType == AdminLoadFailure.RENDERER_CRASHED
@@ -403,7 +572,7 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update {
             it.copy(
                 isOnline = online,
-                activeTab = AdminTab.DASHBOARD,
+                activeTab = AdminTab.WEB_PANEL,
                 currentUrl = target,
                 initialUrl = target,
                 failureType = if (online) AdminLoadFailure.NONE else AdminLoadFailure.OFFLINE,

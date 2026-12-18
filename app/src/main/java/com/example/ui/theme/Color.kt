@@ -4,7 +4,6 @@ import androidx.compose.ui.graphics.Color
 
 val ShikorrGreen = Color(0xFF1B7A2B)
 val ShikorrGreenDark = Color(0xFF145C20)
-val ShikorrAdminForest = Color(0xFF0F3D1A)
 val ShikorrAmber = Color(0xFFF5941E)
 val ShikorrGreenContainer = Color(0xFFE8F5E9)
 val ShikorrLogoBg = Color(0xFFF7F6F2)

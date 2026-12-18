@@ -13,13 +13,13 @@ import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.example.notifications.NotificationChannelManager
 import com.example.notifications.NotificationRouter
-import com.example.ui.AdminPreviewScreen
-import com.example.ui.AdminPreviewViewModel
+import com.example.ui.ShikorrScreen
+import com.example.ui.ShikorrViewModel
 import com.example.ui.theme.ShikorrTheme
 
 class MainActivity : ComponentActivity() {
 
-    private val viewModel: AdminPreviewViewModel by viewModels()
+    private val viewModel: ShikorrViewModel by viewModels()
     private var attachedWebView: WebView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
 
         splashScreen.setKeepOnScreenCondition { viewModel.uiState.value.showSystemSplash }
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(0xFF0F3D1A.toInt()),
+            statusBarStyle = SystemBarStyle.dark(0xFF1B7A2B.toInt()),
             navigationBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE),
         )
 
@@ -38,12 +38,12 @@ class MainActivity : ComponentActivity() {
             viewModel.webViewSavedState = savedInstanceState.getBundle(KEY_WEBVIEW_STATE)
         } else {
             val initialDeepLink = NotificationRouter.extractTargetUrl(intent)
-            viewModel.applyDeepLinkUrl(initialDeepLink)
+            viewModel.applyInitialOrDeepLinkUrl(initialDeepLink)
         }
 
         setContent {
             ShikorrTheme {
-                AdminPreviewScreen(
+                ShikorrScreen(
                     viewModel = viewModel,
                     onWebViewAttached = { webView -> attachedWebView = webView },
                     onExitApp = { finish() },
@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         val deepLinkUrl = NotificationRouter.extractTargetUrl(intent)
-        viewModel.applyDeepLinkUrl(deepLinkUrl)
+        viewModel.applyInitialOrDeepLinkUrl(deepLinkUrl)
     }
 
     override fun onResume() {

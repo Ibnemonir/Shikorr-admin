@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
-    primary = AdminGreen,
+    primary = AdminEmerald,
     onPrimary = Color.White,
     secondary = AdminAmber,
     onSecondary = AdminSlateDark,
@@ -27,19 +27,19 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = AdminGreen,
+    primary = AdminForest,
     onPrimary = Color.White,
     secondary = AdminAmber,
     onSecondary = Color.White,
-    primaryContainer = AdminGreenLight,
+    primaryContainer = AdminEmeraldSoft,
     onPrimaryContainer = AdminForest,
     secondaryContainer = AdminAmberSoft,
     onSecondaryContainer = AdminSlateDark,
-    background = AdminBackgroundLight,
+    background = AdminCreamBackground,
     onBackground = AdminSlateDark,
     surface = AdminSurfaceLight,
     onSurface = AdminSlateDark,
-    surfaceVariant = Color(0xFFEDF2EE),
+    surfaceVariant = Color(0xFFEEF2EE),
     onSurfaceVariant = AdminMutedTextLight,
     outline = AdminOutlineLight,
     error = AdminErrorLight,

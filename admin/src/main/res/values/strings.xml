@@ -2,13 +2,92 @@
 <resources>
     <string name="app_name">Shikorr Admin</string>
     <string name="admin_logo_desc">Shikorr Admin logo</string>
-    <string name="admin_subtitle">Control Center</string>
-    <string name="loading_admin_message">Opening Shikorr Admin…</string>
+    <string name="admin_header_title">Shikorr Admin</string>
+    <string name="admin_subtitle">shikorr.com • Smart API Control</string>
+    <string name="loading_admin_message">Opening Shikorr Smart Admin…</string>
+
+    <!-- Top Mode Badges & Actions -->
+    <string name="mode_demo">Demo Mode</string>
+    <string name="mode_testing">Connecting…</string>
+    <string name="mode_live">Live API Connected</string>
+    <string name="action_api_settings">API Settings</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_smart_hub">Smart Hub</string>
+    <string name="nav_web_panel">Web Panel</string>
     <string name="nav_dashboard">Dashboard</string>
     <string name="nav_orders">Orders</string>
     <string name="nav_upload">Post / Add</string>
     <string name="nav_notifications">Alerts</string>
     <string name="nav_tools">Tools</string>
+
+    <!-- KPI Cards -->
+    <string name="kpi_sales_title">Today\'s Sales</string>
+    <string name="kpi_sales_value">৳%1$s</string>
+    <string name="kpi_sales_sub">COD + 5%% bKash Advance</string>
+    <string name="kpi_orders_title">Total Orders</string>
+    <string name="kpi_orders_sub">All Bangladesh</string>
+    <string name="kpi_pending_title">Pending Orders</string>
+    <string name="kpi_pending_sub">Confirm quickly</string>
+    <string name="kpi_low_stock_title">Low Stock (≤5)</string>
+    <string name="kpi_low_stock_sub">Restock needed</string>
+
+    <!-- Smart Control Section Tabs -->
+    <string name="tab_smart_orders">Order Manager</string>
+    <string name="tab_smart_products">Products &amp; Craft</string>
+    <string name="tab_smart_flash">Flash Sale</string>
+    <string name="tab_smart_health">Health &amp; Care</string>
+
+    <!-- Orders Tab -->
+    <string name="orders_section_title">Recent Orders</string>
+    <string name="orders_search_hint">Search by phone, name, or ID…</string>
+    <string name="filter_all_status">All Status</string>
+    <string name="orders_empty_title">No matching orders found</string>
+    <string name="orders_empty_sub">Try clearing the search query or choosing another status filter.</string>
+    <string name="order_total_label">৳%1$d</string>
+    <string name="order_status_updated">Order %1$s updated to %2$s</string>
+
+    <!-- Products & Flash Sale Tabs -->
+    <string name="products_section_title">Products, Organic &amp; Shikorr Craft</string>
+    <string name="add_product_btn">+ Add New Product</string>
+    <string name="add_product_dialog_title">Add New Product</string>
+    <string name="product_name_label">Product Name</string>
+    <string name="product_category_label">Category</string>
+    <string name="product_price_label">Price (BDT ৳)</string>
+    <string name="product_stock_label">Stock Count</string>
+    <string name="product_added_message">Added "%1$s"</string>
+    <string name="product_invalid_message">Please enter a product name and valid price.</string>
+    <string name="stock_label">Stock: %1$d</string>
+    <string name="flash_on">Flash ON</string>
+    <string name="flash_off">Flash OFF</string>
+    <string name="flash_turn_on">Turn ON</string>
+    <string name="flash_turn_off">Turn OFF</string>
+    <string name="flash_section_title">Flash Sale Control</string>
+    <string name="flash_section_sub">Quickly control which products have active Flash Sale discounts.</string>
+    <string name="flash_price_label">Price: ৳%1$d</string>
+
+    <!-- Health & Services Tab -->
+    <string name="health_section_title">Hospital, Clinic &amp; Care Requests</string>
+    <string name="health_doctor_title">Doctor Appointments</string>
+    <string name="health_doctor_sub">Today\'s requests: 2 (Confirmed)</string>
+    <string name="health_ambulance_title">Emergency Ambulance</string>
+    <string name="health_ambulance_sub">Standby on Brahmanbaria &amp; Dhaka route</string>
+    <string name="health_nursing_title">Home Nursing &amp; Caretaker</string>
+    <string name="health_nursing_sub">Active requests: 1</string>
+
+    <!-- API Settings Modal -->
+    <string name="api_settings_title">API Connection Settings</string>
+    <string name="api_base_url_label">API Base URL</string>
+    <string name="api_bearer_token_label">Admin Bearer Token</string>
+    <string name="api_token_placeholder">Paste Laravel API Token</string>
+    <string name="api_demo_toggle_label">Keep Demo Mode enabled (test without live API)</string>
+    <string name="api_save_and_test">Save &amp; Test</string>
+    <string name="api_saved_demo">Demo Mode saved. You can test with offline sample data.</string>
+    <string name="api_connected_msg">Successfully connected to shikorr.com API!</string>
+    <string name="api_connect_failed_msg">API is not reachable right now (%1$s) — continuing in Demo Mode.</string>
+    <string name="api_invalid_url">Enter a valid https://shikorr.com/… API URL.</string>
+
+    <!-- WebView & Tools -->
     <string name="action_reload">Reload page</string>
     <string name="action_desktop_mode">Desktop view</string>
     <string name="action_mobile_mode">Mobile view</string>
@@ -20,10 +99,10 @@
     <string name="action_open_in_browser">Open in browser</string>
     <string name="action_retry">Try Again</string>
     <string name="action_go_dashboard">Go to Admin Home</string>
-    <string name="action_save">Save URL</string>
+    <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
     <string name="offline_title">No internet connection</string>
-    <string name="offline_subtitle">Check your Wi-Fi or mobile data connection to manage Shikorr Admin.</string>
+    <string name="offline_subtitle">Check your Wi-Fi or mobile data to load the live Shikorr Web Panel. Smart Hub works offline in Demo Mode.</string>
     <string name="page_error_title">Could not load admin page</string>
     <string name="page_error_subtitle">Check your Admin URL in Tools or retry loading shikorr.com.</string>
     <string name="ssl_error_title">Secure connection required</string>
@@ -33,15 +112,15 @@
     <string name="admin_url_saved">Admin URL saved</string>
     <string name="shortcut_pinned_message">Current page pinned to %1$s tab</string>
     <string name="shortcut_not_pinned_title">Set your %1$s page</string>
-    <string name="shortcut_not_pinned_body">Open your %1$s page inside the Admin Panel first, then tap "Pin Current Page" below so this button opens it in 1 tap anytime.</string>
+    <string name="shortcut_not_pinned_body">Open your %1$s page inside the Web Panel first, then tap "Pin Current Page" below.</string>
     <string name="pin_current_page">Pin Current Page Here</string>
     <string name="open_dashboard_first">Go to Admin Home</string>
     <string name="tools_sheet_title">Admin Controls &amp; Shortcuts</string>
-    <string name="admin_login_url_label">Admin Login / Dashboard URL</string>
-    <string name="pinned_shortcuts_title">Quick Tab Shortcuts</string>
-    <string name="pin_for_orders">Pin current page to Orders tab</string>
-    <string name="pin_for_upload">Pin current page to Post/Add tab</string>
-    <string name="pin_for_notifications">Pin current page to Alerts tab</string>
+    <string name="admin_login_url_label">Admin Web Panel URL</string>
+    <string name="pinned_shortcuts_title">Web Panel Shortcuts</string>
+    <string name="pin_for_orders">Pin current page to Orders shortcut</string>
+    <string name="pin_for_upload">Pin current page to Post/Add shortcut</string>
+    <string name="pin_for_notifications">Pin current page to Alerts shortcut</string>
     <string name="display_controls_title">Display &amp; Readability</string>
     <string name="desktop_mode_desc">Best for wide tables, order lists, and product forms</string>
     <string name="notifications_sheet_title">Admin Order &amp; Alert Center</string>
