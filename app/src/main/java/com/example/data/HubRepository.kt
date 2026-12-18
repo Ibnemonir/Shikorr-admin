@@ -1,7 +1,6 @@
 package com.example.data
 
 import android.content.Context
-import com.example.R
 import com.example.firebase.OperationType
 import com.example.firebase.handleFirestoreError
 import com.google.firebase.Firebase
@@ -20,11 +19,21 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 
+private fun resolveFirestoreDatabaseId(context: Context): String {
+    val appContext = context.applicationContext
+    val resId = appContext.resources.getIdentifier("firestore_database_id", "string", appContext.packageName)
+    if (resId != 0) {
+        val value = runCatching { appContext.getString(resId) }.getOrNull()?.trim()
+        if (!value.isNullOrEmpty()) return value
+    }
+    return "(default)"
+}
+
 class HubRepository(private val db: FirebaseFirestore) {
 
     constructor(context: Context) : this(
         FirebaseFirestore.getInstance(
-            context.applicationContext.getString(R.string.firestore_database_id),
+            resolveFirestoreDatabaseId(context),
         ),
     )
 
