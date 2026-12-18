@@ -1,12 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Shikorr</string>
+    <string name="app_name">শিকড় Shikorr</string>
     <string name="shikorr_logo_content_description">শিকড় লোগো</string>
-    <string name="loading_store_message">শিকড় লোড হচ্ছে…</string>
+    <string name="store_tagline">COD • ৫%% অগ্রিম বিকাশ ছাড় • ৩–৫ দিনে ডেলিভারি</string>
+    <string name="loading_store_message">শিকড় Shikorr লোড হচ্ছে…</string>
+
+    <!-- 5-Tab Navigation -->
+    <string name="nav_home">হোম</string>
+    <string name="nav_categories">ক্যাটাগরি</string>
+    <string name="nav_flash_sales">ফ্ল্যাশ সেল</string>
+    <string name="nav_track_order">অর্ডার ট্র্যাক</string>
+    <string name="nav_cart_account">কার্ট / অ্যাকাউন্ট</string>
+
+    <!-- Top Bar & Quick Actions -->
+    <string name="action_reload">রিফ্রেশ</string>
+    <string name="action_share_page">শেয়ার করুন</string>
+    <string name="action_settings">সেটিংস</string>
+    <string name="support_fab_desc">কাস্টমার সাপোর্ট ও হটলাইন</string>
+
+    <!-- Categories & Trust Badges -->
+    <string name="categories_sheet_title">সকল ক্যাটাগরি</string>
+    <string name="search_store_hint">অর্গানিক, হস্তশিল্প বা ফ্যাশন খুঁজুন…</string>
+    <string name="action_search">খুঁজুন</string>
+    <string name="cat_fashion">ফ্যাশন (Fashion)</string>
+    <string name="cat_fashion_sub">মেন, ওমেন ও বেবি কালেকশন</string>
+    <string name="cat_electronics">ইলেকট্রনিক্স ও টেক</string>
+    <string name="cat_electronics_sub">গ্যাজেট, অ্যাক্সেসরিজ ও ডিভাইস</string>
+    <string name="cat_health_beauty">হেলথ ও বিউটি</string>
+    <string name="cat_health_beauty_sub">হসপিটাল ও ক্লিনিক তথ্য, কেয়ার</string>
+    <string name="cat_home_living">হোম ও লিভিং</string>
+    <string name="cat_home_living_sub">নিত্যপ্রয়োজনীয় ও কিচেন সামগ্রী</string>
+    <string name="cat_organic_grocery">অর্গানিক ও গ্রোসারি</string>
+    <string name="cat_organic_grocery_sub">খাঁটি মধু, সরিষার তেল ও ভেষজ</string>
+    <string name="cat_books_stationery">বই ও স্টেশনারি</string>
+    <string name="cat_books_stationery_sub">পড়াশোনা, অফিস ও স্টেশনারি</string>
+    <string name="cat_home_decor">হোম ডেকর</string>
+    <string name="cat_home_decor_sub">ঐতিহ্যবাহী ও আধুনিক ঘর সাজানো</string>
+    <string name="cat_giftneer">Giftneer shikorr</string>
+    <string name="cat_giftneer_sub">প্রিমিয়াম গিফট বক্স ও কম্বো</string>
+    <string name="cat_shikorr_craft">Shikorr Craft</string>
+    <string name="cat_shikorr_craft_sub">বাংলার খাঁটি হস্তশিল্প পণ্য</string>
+
+    <!-- Trust & Support -->
+    <string name="trust_cod_title">ক্যাশ অন ডেলিভারি (COD)</string>
+    <string name="trust_cod_sub">পণ্য হাতে পেয়ে নিরাপদে মূল্য পরিশোধ</string>
+    <string name="trust_bkash_title">অগ্রিম বিকাশে ৫%% ছাড়</string>
+    <string name="trust_bkash_sub">বিকাশে অগ্রিম পেমেন্টে সরাসরি ৫%% ডিসকাউন্ট</string>
+    <string name="trust_delivery_title">সারা দেশে ৩–৫ দিনে ডেলিভারি</string>
+    <string name="trust_delivery_sub">বাংলাদেশের যেকোনো প্রান্তে দ্রুত ডেলিভারি</string>
+    <string name="support_sheet_title">শিকড় কাস্টমার সাপোর্ট</string>
+    <string name="support_hotline_btn">হটলাইনে কল করুন (+8801736729708)</string>
+    <string name="support_hotline_sub">সরাসরি কাস্টমার কেয়ার ও অর্ডার সহায়তা</string>
+    <string name="support_track_btn">আমার অর্ডার ট্র্যাক করুন</string>
+    <string name="support_flash_btn">ফ্ল্যাশ সেল দেখুন</string>
+
+    <!-- Cart & Account Chooser -->
+    <string name="cart_account_sheet_title">কার্ট ও অ্যাকাউন্ট</string>
+    <string name="open_cart_checkout_btn">কার্ট ও চেকআউট দেখুন</string>
+    <string name="open_login_account_btn">লগইন / সাইন আপ / আমার অ্যাকাউন্ট</string>
+
+    <!-- Settings Modal -->
+    <string name="settings_sheet_title">অ্যাপ সেটিংস</string>
+    <string name="settings_theme_title">থিম নির্বাচন</string>
+    <string name="theme_system">সিস্টেম</string>
+    <string name="theme_light">লাইট</string>
+    <string name="theme_dark">ডার্ক</string>
+    <string name="settings_clear_cache">ক্যাশে পরিষ্কার করুন</string>
+    <string name="settings_clear_cache_sub">লগইন সেশন ঠিক রেখে স্টোর পেজ রিফ্রেশ করুন</string>
+    <string name="cache_cleared_message">অ্যাপের ক্যাশে পরিষ্কার হয়েছে</string>
+    <string name="settings_open_browser">ব্রাউজারে খুলুন</string>
+    <string name="settings_open_browser_sub">বর্তমান shikorr.com পেজটি Chrome-এ খুলুন</string>
+    <string name="settings_app_info_title">অ্যাপ পরিচিতি</string>
+    <string name="settings_app_info_body">শিকড় Shikorr v%1$s • নিরাপদ HTTPS স্টোর (shikorr.com)। হটলাইন: +8801736729708।</string>
+
+    <!-- Offline, Errors, Sharing & Downloads -->
     <string name="offline_title">ইন্টারনেট সংযোগ নেই</string>
-    <string name="offline_subtitle">শিকড় ব্রাউজ করতে অনুগ্রহ করে আপনার ওয়াই-ফাই বা মোবাইল ডেটা সংযোগ পরীক্ষা করুন।</string>
+    <string name="offline_subtitle">সংযোগ ধীর বা বন্ধ আছে। অনুগ্রহ করে ওয়াই-ফাই/মোবাইল ডেটা চেক করুন অথবা অর্ডার সহায়তার জন্য সরাসরি হটলাইনে কল করুন।</string>
     <string name="page_error_title">পৃষ্ঠা লোড করা যায়নি</string>
-    <string name="page_error_subtitle">shikorr.com-এর সাথে সংযোগ বিচ্ছিন্ন হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।</string>
+    <string name="page_error_subtitle">shikorr.com-এর সাথে সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন অথবা সাপোর্টে কল করুন।</string>
     <string name="ssl_error_title">নিরাপদ সংযোগ প্রয়োজন</string>
     <string name="ssl_error_subtitle">এই পৃষ্ঠার নিরাপত্তা সনদ যাচাই করা যায়নি। আপনার অ্যাকাউন্ট ও পেমেন্ট সুরক্ষিত রাখতে লোডিং বন্ধ করা হয়েছে।</string>
     <string name="insecure_http_blocked">আপনার নিরাপত্তার জন্য অনিরাপদ HTTP লিংক ব্লক করা হয়েছে।</string>
@@ -15,7 +86,7 @@
     <string name="action_share_link">লিংক শেয়ার করুন</string>
     <string name="action_open_in_browser">ব্রাউজারে খুলুন</string>
     <string name="action_copy_link">লিংক কপি করুন</string>
-    <string name="link_copied_message">লিংক ক্লিপবোর্ডে কপি করা হয়েছে</string>
+    <string name="link_copied_message">লিংক ক্লিপবোর্ডে কপি হয়েছে</string>
     <string name="download_started_message">ডাউনলোড হচ্ছে: %1$s</string>
     <string name="download_failed_message">ডাউনলোড শুরু করা যায়নি। ব্রাউজারে খোলা হচ্ছে।</string>
     <string name="external_app_missing">এই লিংক খোলার জন্য কোনো অ্যাপ পাওয়া যায়নি।</string>
@@ -24,5 +95,5 @@
     <string name="channel_orders_name">অর্ডার ও অ্যাকাউন্ট আপডেট</string>
     <string name="channel_orders_description">অর্ডার নিশ্চিতকরণ, ডেলিভারি ও রিসেলার আপডেট</string>
     <string name="channel_promotions_name">অফার ও নতুন পণ্য</string>
-    <string name="channel_promotions_description">শিকড়ের বিশেষ ছাড় ও নতুন পণ্যের বিজ্ঞপ্তি</string>
+    <string name="channel_promotions_description">ফ্ল্যাশ সেল, বিশেষ ছাড় ও শিকড়ের নতুন পণ্যের বিজ্ঞপ্তি</string>
 </resources>

@@ -1,12 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Shikorr</string>
+    <string name="app_name">শিকড় Shikorr</string>
     <string name="shikorr_logo_content_description">Shikorr logo</string>
-    <string name="loading_store_message">Loading Shikorr…</string>
+    <string name="store_tagline">COD • 5%% bKash Discount • 3–5d Delivery</string>
+    <string name="loading_store_message">Loading শিকড় Shikorr…</string>
+
+    <!-- 5-Tab Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_categories">Categories</string>
+    <string name="nav_flash_sales">Flash Sales</string>
+    <string name="nav_track_order">Track Order</string>
+    <string name="nav_cart_account">Cart / Account</string>
+
+    <!-- Top Bar & Quick Actions -->
+    <string name="action_reload">Reload</string>
+    <string name="action_share_page">Share page</string>
+    <string name="action_settings">Settings</string>
+    <string name="support_fab_desc">Customer support &amp; hotline</string>
+
+    <!-- Categories & Trust Badges -->
+    <string name="categories_sheet_title">Browse Categories</string>
+    <string name="search_store_hint">Search organic, craft, fashion on shikorr.com…</string>
+    <string name="action_search">Search</string>
+    <string name="cat_fashion">Fashion</string>
+    <string name="cat_fashion_sub">Men, Women &amp; Baby Collection</string>
+    <string name="cat_electronics">Electronics &amp; Tech</string>
+    <string name="cat_electronics_sub">Gadgets, Accessories &amp; Devices</string>
+    <string name="cat_health_beauty">Health &amp; Beauty</string>
+    <string name="cat_health_beauty_sub">Hospital &amp; Clinic Info, Care</string>
+    <string name="cat_home_living">Home &amp; Living</string>
+    <string name="cat_home_living_sub">Everyday Essentials &amp; Kitchen</string>
+    <string name="cat_organic_grocery">Organic &amp; Grocery</string>
+    <string name="cat_organic_grocery_sub">Pure Honey, Mustard Oil &amp; Herbs</string>
+    <string name="cat_books_stationery">Books &amp; Stationery</string>
+    <string name="cat_books_stationery_sub">Reading, Office &amp; Study Needs</string>
+    <string name="cat_home_decor">Home Decor</string>
+    <string name="cat_home_decor_sub">Traditional &amp; Modern Interior Art</string>
+    <string name="cat_giftneer">Giftneer shikorr</string>
+    <string name="cat_giftneer_sub">Curated Gift Boxes &amp; Combos</string>
+    <string name="cat_shikorr_craft">Shikorr Craft</string>
+    <string name="cat_shikorr_craft_sub">Authentic Bangladesh Handicrafts</string>
+
+    <!-- Trust & Support -->
+    <string name="trust_cod_title">Cash on Delivery</string>
+    <string name="trust_cod_sub">Pay safely when parcel arrives</string>
+    <string name="trust_bkash_title">5%% Advance bKash Discount</string>
+    <string name="trust_bkash_sub">Save 5%% on advance bKash checkout</string>
+    <string name="trust_delivery_title">3–5 Days Nationwide</string>
+    <string name="trust_delivery_sub">Fast delivery across Bangladesh</string>
+    <string name="support_sheet_title">Shikorr Customer Support</string>
+    <string name="support_hotline_btn">Call Hotline (+8801736729708)</string>
+    <string name="support_hotline_sub">Direct customer care &amp; order help</string>
+    <string name="support_track_btn">Track My Order</string>
+    <string name="support_flash_btn">View Flash Sales</string>
+
+    <!-- Cart & Account Chooser -->
+    <string name="cart_account_sheet_title">Cart &amp; Account</string>
+    <string name="open_cart_checkout_btn">View Cart &amp; Checkout</string>
+    <string name="open_login_account_btn">Login / Sign Up / My Account</string>
+
+    <!-- Settings Modal -->
+    <string name="settings_sheet_title">App Settings</string>
+    <string name="settings_theme_title">Appearance Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_clear_cache">Clear Cache</string>
+    <string name="settings_clear_cache_sub">Refresh storefront pages while keeping login session</string>
+    <string name="cache_cleared_message">Store cache cleared</string>
+    <string name="settings_open_browser">Open in Browser</string>
+    <string name="settings_open_browser_sub">Launch current shikorr.com page in Chrome</string>
+    <string name="settings_app_info_title">App Information</string>
+    <string name="settings_app_info_body">শিকড় Shikorr v%1$s • Verified HTTPS storefront (shikorr.com). Hotline: +8801736729708.</string>
+
+    <!-- Offline, Errors, Sharing & Downloads -->
     <string name="offline_title">No internet connection</string>
-    <string name="offline_subtitle">Please check your Wi-Fi or mobile data connection to continue browsing Shikorr.</string>
+    <string name="offline_subtitle">Slow or offline connection detected. Check your Wi-Fi or mobile data, or call our hotline for order assistance.</string>
     <string name="page_error_title">Unable to load page</string>
-    <string name="page_error_subtitle">Something interrupted the connection to shikorr.com. Please try again.</string>
+    <string name="page_error_subtitle">Something interrupted the connection to shikorr.com. Please try again or call support.</string>
     <string name="ssl_error_title">Secure connection required</string>
     <string name="ssl_error_subtitle">The security certificate for this page could not be verified. Loading was stopped to protect your account and payments.</string>
     <string name="insecure_http_blocked">Insecure HTTP links are blocked for your security.</string>
@@ -20,9 +91,9 @@
     <string name="download_failed_message">Unable to start download. Opening in browser instead.</string>
     <string name="external_app_missing">No app found to open this link.</string>
     <string name="share_chooser_title">Share via</string>
-    <string name="press_back_again_to_exit">Press back again to exit Shikorr</string>
+    <string name="press_back_again_to_exit">Press back again to exit শিকড় Shikorr</string>
     <string name="channel_orders_name">Order &amp; Account Updates</string>
     <string name="channel_orders_description">Order confirmations, shipping progress, and reseller updates</string>
     <string name="channel_promotions_name">Offers &amp; New Arrivals</string>
-    <string name="channel_promotions_description">Store announcements and special discounts on Shikorr</string>
+    <string name="channel_promotions_description">Flash sales, seasonal offers, and store announcements on Shikorr</string>
 </resources>

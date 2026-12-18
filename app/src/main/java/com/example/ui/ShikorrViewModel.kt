@@ -5,8 +5,13 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.R
 import com.example.connectivity.NetworkMonitor
+import com.example.data.StorePreferences
+import com.example.ui.theme.AppThemeMode
+import com.example.webview.DiscoveredStoreRoutes
 import com.example.webview.ShikorrConfig
+import com.example.webview.StoreCategory
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +30,14 @@ enum class LoadFailureType {
     RENDERER_CRASHED,
 }
 
+enum class StoreNavTab {
+    HOME,
+    CATEGORIES,
+    FLASH_SALES,
+    TRACK_ORDER,
+    CART_ACCOUNT,
+}
+
 data class ShikorrUiState(
     val currentUrl: String = ShikorrConfig.BASE_URL,
     val initialUrl: String = ShikorrConfig.BASE_URL,
@@ -40,27 +53,34 @@ data class ShikorrUiState(
     val rendererCrashCount: Int = 0,
     val useSoftwareLayerFallback: Boolean = false,
     val isRendererRecoveryPending: Boolean = false,
+    val activeTab: StoreNavTab = StoreNavTab.HOME,
+    val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val discoveredRoutes: DiscoveredStoreRoutes = DiscoveredStoreRoutes(),
 )
 
 sealed interface ShikorrUiEvent {
     data class ShowMessage(val message: String) : ShikorrUiEvent
     data class NavigateToUrl(val url: String) : ShikorrUiEvent
+    data class EvaluateNavigationScript(val script: String) : ShikorrUiEvent
     data object ReloadCurrentPage : ShikorrUiEvent
+    data object ClearWebViewCache : ShikorrUiEvent
 }
 
 class ShikorrViewModel(application: Application) : AndroidViewModel(application) {
 
     private val networkMonitor = NetworkMonitor(application)
+    private val preferences = StorePreferences(application)
 
     private val _uiState = MutableStateFlow(
         ShikorrUiState(
             isOnline = networkMonitor.isOnline.value,
             failureType = if (networkMonitor.isOnline.value) LoadFailureType.NONE else LoadFailureType.OFFLINE,
+            themeMode = preferences.getThemeMode(),
         ),
     )
     val uiState: StateFlow<ShikorrUiState> = _uiState.asStateFlow()
 
-    private val _events = MutableSharedFlow<ShikorrUiEvent>(extraBufferCapacity = 8)
+    private val _events = MutableSharedFlow<ShikorrUiEvent>(extraBufferCapacity = 12)
     val events: SharedFlow<ShikorrUiEvent> = _events.asSharedFlow()
 
     var webViewSavedState: Bundle? = null
@@ -90,7 +110,6 @@ class ShikorrViewModel(application: Application) : AndroidViewModel(application)
             }
         }
 
-        // Release system splash quickly and guarantee brand splash never hangs indefinitely.
         viewModelScope.launch {
             delay(250L)
             _uiState.update { it.copy(showSystemSplash = false) }
@@ -111,6 +130,140 @@ class ShikorrViewModel(application: Application) : AndroidViewModel(application)
         }
         if (hadLoadedBefore) {
             _events.tryEmit(ShikorrUiEvent.NavigateToUrl(normalized))
+        }
+    }
+
+    fun setThemeMode(mode: AppThemeMode) {
+        preferences.setThemeMode(mode)
+        _uiState.update { it.copy(themeMode = mode) }
+    }
+
+    fun clearCache() {
+        _events.tryEmit(ShikorrUiEvent.ClearWebViewCache)
+        _events.tryEmit(
+            ShikorrUiEvent.ShowMessage(getApplication<Application>().getString(R.string.cache_cleared_message)),
+        )
+    }
+
+    fun reloadPage() {
+        val online = networkMonitor.checkNow()
+        if (!online) {
+            _uiState.update { it.copy(isOnline = false, failureType = LoadFailureType.OFFLINE) }
+            return
+        }
+        _uiState.update { it.copy(isOnline = true, failureType = LoadFailureType.NONE, isLoading = true) }
+        _events.tryEmit(ShikorrUiEvent.ReloadCurrentPage)
+    }
+
+    fun openFlashSales() {
+        _uiState.update { it.copy(activeTab = StoreNavTab.FLASH_SALES) }
+        val discovered = _uiState.value.discoveredRoutes.flashSalesUrl
+        if (discovered != null) {
+            navigateToStoreUrl(discovered)
+        } else {
+            val js = ShikorrConfig.buildFindAndNavigateJs(
+                keywords = listOf("flash", "hot-deal", "offer", "discount", "sale"),
+                fallbackUrl = ShikorrConfig.buildSearchUrl("Flash Sale"),
+            )
+            _events.tryEmit(ShikorrUiEvent.EvaluateNavigationScript(js))
+        }
+    }
+
+    fun openTrackOrder() {
+        _uiState.update { it.copy(activeTab = StoreNavTab.TRACK_ORDER) }
+        val discovered = _uiState.value.discoveredRoutes.trackOrderUrl
+        if (discovered != null) {
+            navigateToStoreUrl(discovered)
+        } else {
+            val js = ShikorrConfig.buildFindAndNavigateJs(
+                keywords = listOf("track", "order-track", "tracking"),
+                fallbackUrl = ShikorrConfig.buildSearchUrl("Track Order"),
+            )
+            _events.tryEmit(ShikorrUiEvent.EvaluateNavigationScript(js))
+        }
+    }
+
+    fun openCartCheckout() {
+        _uiState.update { it.copy(activeTab = StoreNavTab.CART_ACCOUNT) }
+        val discovered = _uiState.value.discoveredRoutes.cartUrl
+        if (discovered != null) {
+            navigateToStoreUrl(discovered)
+        } else {
+            val js = ShikorrConfig.buildFindAndNavigateJs(
+                keywords = listOf("/cart", "checkout", "basket", "cart"),
+                fallbackUrl = ShikorrConfig.BASE_URL,
+            )
+            _events.tryEmit(ShikorrUiEvent.EvaluateNavigationScript(js))
+        }
+    }
+
+    fun openLoginAccount() {
+        _uiState.update { it.copy(activeTab = StoreNavTab.CART_ACCOUNT) }
+        val discovered = _uiState.value.discoveredRoutes.accountUrl
+        if (discovered != null) {
+            navigateToStoreUrl(discovered)
+        } else {
+            val js = ShikorrConfig.buildFindAndNavigateJs(
+                keywords = listOf("login", "signin", "my-account", "account", "register", "signup"),
+                fallbackUrl = ShikorrConfig.BASE_URL,
+            )
+            _events.tryEmit(ShikorrUiEvent.EvaluateNavigationScript(js))
+        }
+    }
+
+    fun openCategory(category: StoreCategory) {
+        _uiState.update { it.copy(activeTab = StoreNavTab.CATEGORIES) }
+        val js = ShikorrConfig.buildFindAndNavigateJs(
+            keywords = category.keywords,
+            fallbackUrl = ShikorrConfig.buildSearchUrl(category.searchFallbackQuery),
+        )
+        _events.tryEmit(ShikorrUiEvent.EvaluateNavigationScript(js))
+    }
+
+    fun searchStore(query: String) {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return
+        _uiState.update { it.copy(activeTab = StoreNavTab.CATEGORIES) }
+        navigateToStoreUrl(ShikorrConfig.buildSearchUrl(trimmed))
+    }
+
+    fun selectNavTab(tab: StoreNavTab) {
+        _uiState.update { it.copy(activeTab = tab) }
+        when (tab) {
+            StoreNavTab.HOME -> navigateHome()
+            StoreNavTab.FLASH_SALES -> openFlashSales()
+            StoreNavTab.TRACK_ORDER -> openTrackOrder()
+            StoreNavTab.CATEGORIES, StoreNavTab.CART_ACCOUNT -> Unit
+        }
+    }
+
+    fun updateDiscoveredRoutes(rawJson: String?) {
+        val parsed = ShikorrConfig.parseDiscoveredRoutes(rawJson)
+        _uiState.update { state ->
+            val current = state.discoveredRoutes
+            state.copy(
+                discoveredRoutes = DiscoveredStoreRoutes(
+                    flashSalesUrl = parsed.flashSalesUrl ?: current.flashSalesUrl,
+                    trackOrderUrl = parsed.trackOrderUrl ?: current.trackOrderUrl,
+                    cartUrl = parsed.cartUrl ?: current.cartUrl,
+                    accountUrl = parsed.accountUrl ?: current.accountUrl,
+                ),
+            )
+        }
+    }
+
+    private fun navigateToStoreUrl(url: String) {
+        val online = networkMonitor.checkNow()
+        _uiState.update {
+            it.copy(
+                isOnline = online,
+                currentUrl = url,
+                failureType = if (online) LoadFailureType.NONE else LoadFailureType.OFFLINE,
+                isLoading = online,
+            )
+        }
+        if (online) {
+            _events.tryEmit(ShikorrUiEvent.NavigateToUrl(url))
         }
     }
 
@@ -285,6 +438,7 @@ class ShikorrViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update {
             it.copy(
                 isOnline = online,
+                activeTab = StoreNavTab.HOME,
                 currentUrl = ShikorrConfig.BASE_URL,
                 initialUrl = ShikorrConfig.BASE_URL,
                 failureType = if (online) LoadFailureType.NONE else LoadFailureType.OFFLINE,

@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -32,6 +34,7 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
@@ -56,10 +59,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.LoadFailureType
-import com.example.ui.theme.ShikorrAmber
-import com.example.ui.theme.ShikorrGreen
-import com.example.ui.theme.ShikorrGreenDark
+import com.example.ui.theme.ShikorrForest
+import com.example.ui.theme.ShikorrForestDark
 import com.example.ui.theme.ShikorrLogoBg
+import com.example.ui.theme.ShikorrOrange
 
 @Composable
 fun BrandSplashOverlay(
@@ -77,7 +80,7 @@ fun BrandSplashOverlay(
                 .fillMaxSize()
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = listOf(ShikorrGreen, ShikorrGreenDark),
+                        colors = listOf(ShikorrForest, ShikorrForestDark),
                     ),
                 )
                 .testTag("brand_splash_overlay"),
@@ -89,7 +92,7 @@ fun BrandSplashOverlay(
                 modifier = Modifier.padding(24.dp),
             ) {
                 Surface(
-                    shape = androidx.compose.foundation.shape.CircleShape,
+                    shape = CircleShape,
                     color = ShikorrLogoBg,
                     shadowElevation = 8.dp,
                     modifier = Modifier.size(144.dp),
@@ -100,7 +103,7 @@ fun BrandSplashOverlay(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .fillMaxSize()
-                            .clip(androidx.compose.foundation.shape.CircleShape),
+                            .clip(CircleShape),
                     )
                 }
                 Spacer(modifier = Modifier.height(20.dp))
@@ -121,7 +124,7 @@ fun BrandSplashOverlay(
                         .width(160.dp)
                         .height(3.dp)
                         .clip(RoundedCornerShape(2.dp)),
-                    color = ShikorrAmber,
+                    color = ShikorrOrange,
                     trackColor = Color.White.copy(alpha = 0.25f),
                 )
             }
@@ -134,6 +137,7 @@ fun OfflineOrErrorScreen(
     failureType: LoadFailureType,
     onRetry: () -> Unit,
     onGoHome: () -> Unit,
+    onCallHotline: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val (icon, titleRes, subtitleRes) = when (failureType) {
@@ -213,7 +217,7 @@ fun OfflineOrErrorScreen(
                     textAlign = TextAlign.Center,
                 )
 
-                Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -233,7 +237,7 @@ fun OfflineOrErrorScreen(
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.action_go_home),
                             maxLines = 1,
@@ -258,13 +262,40 @@ fun OfflineOrErrorScreen(
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.action_retry),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                FilledTonalButton(
+                    onClick = onCallHotline,
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .minimumInteractiveComponentSize()
+                        .testTag("error_hotline_button"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Call,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.support_hotline_btn),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

@@ -10,11 +10,16 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.notifications.NotificationChannelManager
 import com.example.notifications.NotificationRouter
 import com.example.ui.ShikorrScreen
 import com.example.ui.ShikorrViewModel
+import com.example.ui.theme.AppThemeMode
 import com.example.ui.theme.ShikorrTheme
 
 class MainActivity : ComponentActivity() {
@@ -28,7 +33,7 @@ class MainActivity : ComponentActivity() {
 
         splashScreen.setKeepOnScreenCondition { viewModel.uiState.value.showSystemSplash }
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(0xFF1B7A2B.toInt()),
+            statusBarStyle = SystemBarStyle.dark(0xFF0F4C3A.toInt()),
             navigationBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE),
         )
 
@@ -42,7 +47,26 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            ShikorrTheme {
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val systemDark = isSystemInDarkTheme()
+            val darkTheme = when (uiState.themeMode) {
+                AppThemeMode.SYSTEM -> systemDark
+                AppThemeMode.LIGHT -> false
+                AppThemeMode.DARK -> true
+            }
+
+            LaunchedEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.dark(0xFF0F4C3A.toInt()),
+                    navigationBarStyle = if (darkTheme) {
+                        SystemBarStyle.dark(0xFF111924.toInt())
+                    } else {
+                        SystemBarStyle.light(Color.WHITE, Color.WHITE)
+                    },
+                )
+            }
+
+            ShikorrTheme(darkTheme = darkTheme) {
                 ShikorrScreen(
                     viewModel = viewModel,
                     onWebViewAttached = { webView -> attachedWebView = webView },
