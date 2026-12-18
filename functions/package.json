@@ -1,0 +1,12 @@
+{
+  "name": "shikorr-hub-functions",
+  "description": "Cloud Functions for Shikorr Hub (Order Edition v3) webhook sync, SMTP alerts, and optional AI agent hook",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^5.1.1",
+    "nodemailer": "^6.9.15"
+  }
+}

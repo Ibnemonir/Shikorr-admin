@@ -1,0 +1,150 @@
+{
+  "entities": {
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Customer order and courier dispatch record managed in Shikorr Hub v3.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "externalOrderId": { "type": "string", "description": "Optional external order ID for deduplication" },
+        "customerName": { "type": "string", "description": "Customer full name" },
+        "phone": { "type": "string", "description": "Customer phone number" },
+        "email": { "type": "string", "description": "Optional customer email" },
+        "source": { "type": "string", "description": "Order source channel" },
+        "productDetails": { "type": "string", "description": "Ordered products or bundle summary" },
+        "quantity": { "type": "integer", "description": "Item quantity" },
+        "totalAmount": { "type": "number", "description": "Total order price in BDT" },
+        "advancePaid": { "type": "number", "description": "Advance amount paid in BDT" },
+        "deliveryArea": { "type": "string", "enum": ["INSIDE_BRAHMANBARIA", "OUTSIDE_BRAHMANBARIA"] },
+        "address": { "type": "string", "description": "Full delivery address" },
+        "courier": { "type": "string", "enum": ["STEADFAST", "PATHAO", "REDX", "SUNDARBAN", "SA_PARIBAHAN"] },
+        "trackingId": { "type": "string", "description": "Courier tracking identifier" },
+        "assignedHandler": { "type": "string", "description": "Team handler name" },
+        "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "PACKED", "DISPATCHED", "DELIVERED", "RETURNED"] },
+        "followUpDate": { "type": "string", "description": "Follow-up target date (YYYY-MM-DD)" },
+        "note": { "type": "string", "description": "Order follow-up or delivery note" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "customerName", "phone", "source", "productDetails", "quantity",
+        "totalAmount", "advancePaid", "deliveryArea", "address", "courier",
+        "assignedHandler", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "ExpenseRecord": {
+      "title": "ExpenseRecord",
+      "description": "Daily operational expense entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string", "enum": ["PRODUCT_PURCHASE", "PACKAGING", "COURIER_DELIVERY", "MARKETING_ADS", "MISC"] },
+        "title": { "type": "string" },
+        "amount": { "type": "number" },
+        "expenseDate": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "category", "title", "amount", "expenseDate", "createdAt", "updatedAt"]
+    },
+    "HubNotification": {
+      "title": "HubNotification",
+      "description": "In-app notification alert for orders, follow-ups, courier changes, or system notices.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string", "enum": ["ORDER", "FOLLOW_UP", "COURIER", "SYSTEM"] },
+        "readState": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "title", "body", "category", "readState", "createdAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable operational audit trail entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "actor": { "type": "string" },
+        "action": { "type": "string" },
+        "detail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "actor", "action", "detail", "createdAt"]
+    },
+    "SavedReplyTemplate": {
+      "title": "SavedReplyTemplate",
+      "description": "Reusable Bangla customer reply template with placeholders.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "title", "body", "createdAt", "updatedAt"]
+    },
+    "PostCaptionDraft": {
+      "title": "PostCaptionDraft",
+      "description": "AI-generated social media caption draft.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "productName": { "type": "string" },
+        "headline": { "type": "string" },
+        "caption": { "type": "string" },
+        "hashtags": { "type": "string" },
+        "bestTime": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "productName", "headline", "caption", "hashtags", "bestTime", "createdAt"]
+    },
+    "HubProfileSettings": {
+      "title": "HubProfileSettings",
+      "description": "Non-secret per-user Shikorr Hub preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "activeHandler": { "type": "string" },
+        "emailAlertsEnabled": { "type": "boolean" },
+        "smsAlertsEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "activeHandler", "emailAlertsEnabled", "smsAlertsEnabled", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "OrderRecord" },
+      "description": "User-isolated order and courier records"
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "ExpenseRecord" },
+      "description": "User-isolated daily expense logs"
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "HubNotification" },
+      "description": "User-isolated notification center alerts"
+    },
+    "/users/{userId}/auditLogs/{auditId}": {
+      "schema": { "$ref": "AuditLogEntry" },
+      "description": "Immutable operational audit logs"
+    },
+    "/users/{userId}/savedReplies/{replyId}": {
+      "schema": { "$ref": "SavedReplyTemplate" },
+      "description": "Saved Bangla customer replies"
+    },
+    "/users/{userId}/captions/{captionId}": {
+      "schema": { "$ref": "PostCaptionDraft" },
+      "description": "AI-generated post caption drafts"
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "HubProfileSettings" },
+      "description": "Per-user hub preferences (no secrets stored)"
+    }
+  }
+}

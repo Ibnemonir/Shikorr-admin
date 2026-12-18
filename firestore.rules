@@ -1,0 +1,214 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidOrder(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 3 && data.phone.size() <= 40 &&
+        data.source is string && data.source.size() >= 1 && data.source.size() <= 60 &&
+        data.productDetails is string && data.productDetails.size() >= 1 && data.productDetails.size() <= 500 &&
+        data.quantity is int && data.quantity >= 1 && data.quantity <= 100000 &&
+        data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 100000000 &&
+        data.advancePaid is number && data.advancePaid >= 0 && data.advancePaid <= 100000000 &&
+        data.deliveryArea in ['INSIDE_BRAHMANBARIA', 'OUTSIDE_BRAHMANBARIA'] &&
+        data.address is string && data.address.size() >= 1 && data.address.size() <= 500 &&
+        data.courier in ['STEADFAST', 'PATHAO', 'REDX', 'SUNDARBAN', 'SA_PARIBAHAN'] &&
+        data.assignedHandler is string && data.assignedHandler.size() >= 1 && data.assignedHandler.size() <= 80 &&
+        data.status in ['PENDING', 'CONFIRMED', 'PACKED', 'DISPATCHED', 'DELIVERED', 'RETURNED'] &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+        (!('externalOrderId' in data) || (data.externalOrderId is string && data.externalOrderId.size() <= 80)) &&
+        (!('trackingId' in data) || (data.trackingId is string && data.trackingId.size() <= 100)) &&
+        (!('followUpDate' in data) || (data.followUpDate is string && data.followUpDate.size() <= 40)) &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 500)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidExpense(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.category in ['PRODUCT_PURCHASE', 'PACKAGING', 'COURIER_DELIVERY', 'MARKETING_ADS', 'MISC'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.amount is number && data.amount >= 0 && data.amount <= 100000000 &&
+        data.expenseDate is string && data.expenseDate.size() >= 1 && data.expenseDate.size() <= 40 &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 400)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidNotification(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 500 &&
+        data.category in ['ORDER', 'FOLLOW_UP', 'COURIER', 'SYSTEM'] &&
+        data.readState is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidAuditLog(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.actor is string && data.actor.size() >= 1 && data.actor.size() <= 80 &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 120 &&
+        data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 400 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidSavedReply(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 1500 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCaption(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 160 &&
+        data.headline is string && data.headline.size() >= 1 && data.headline.size() <= 200 &&
+        data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 3000 &&
+        data.hashtags is string && data.hashtags.size() >= 1 && data.hashtags.size() <= 500 &&
+        data.bestTime is string && data.bestTime.size() >= 1 && data.bestTime.size() <= 100 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidSettings(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.activeHandler is string && data.activeHandler.size() >= 1 && data.activeHandler.size() <= 80 &&
+        data.emailAlertsEnabled is bool &&
+        data.smsAlertsEnabled is bool &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/orders/{orderId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(orderId);
+      allow create: if isOwner(userId) && isValidId(orderId) &&
+        incoming().keys().hasAll([
+          'userId', 'customerName', 'phone', 'source', 'productDetails', 'quantity',
+          'totalAmount', 'advancePaid', 'deliveryArea', 'address', 'courier',
+          'assignedHandler', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'externalOrderId', 'customerName', 'phone', 'email', 'source',
+          'productDetails', 'quantity', 'totalAmount', 'advancePaid', 'deliveryArea',
+          'address', 'courier', 'trackingId', 'assignedHandler', 'status',
+          'followUpDate', 'note', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidOrder(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(orderId) &&
+        isValidOrder(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'customerName', 'phone', 'email', 'source', 'productDetails', 'quantity',
+          'totalAmount', 'advancePaid', 'deliveryArea', 'address', 'courier',
+          'trackingId', 'assignedHandler', 'status', 'followUpDate', 'note', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(orderId);
+    }
+
+    match /users/{userId}/expenses/{expenseId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(expenseId);
+      allow create: if isOwner(userId) && isValidId(expenseId) &&
+        incoming().keys().hasAll(['userId', 'category', 'title', 'amount', 'expenseDate', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'category', 'title', 'amount', 'expenseDate', 'note', 'createdAt', 'updatedAt']) &&
+        isValidExpense(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(expenseId) &&
+        isValidExpense(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['category', 'title', 'amount', 'expenseDate', 'note', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(expenseId);
+    }
+
+    match /users/{userId}/notifications/{notificationId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(notificationId);
+      allow create: if isOwner(userId) && isValidId(notificationId) &&
+        incoming().keys().hasAll(['userId', 'title', 'body', 'category', 'readState', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'title', 'body', 'category', 'readState', 'createdAt']) &&
+        isValidNotification(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(notificationId) &&
+        isValidNotification(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['readState']);
+      allow delete: if isOwner(userId) && isValidId(notificationId);
+    }
+
+    match /users/{userId}/auditLogs/{auditId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(auditId);
+      allow create: if isOwner(userId) && isValidId(auditId) &&
+        incoming().keys().hasAll(['userId', 'actor', 'action', 'detail', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'actor', 'action', 'detail', 'createdAt']) &&
+        isValidAuditLog(incoming(), userId);
+      allow update, delete: if false;
+    }
+
+    match /users/{userId}/savedReplies/{replyId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(replyId);
+      allow create: if isOwner(userId) && isValidId(replyId) &&
+        incoming().keys().hasAll(['userId', 'title', 'body', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'title', 'body', 'createdAt', 'updatedAt']) &&
+        isValidSavedReply(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(replyId) &&
+        isValidSavedReply(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(replyId);
+    }
+
+    match /users/{userId}/captions/{captionId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(captionId);
+      allow create: if isOwner(userId) && isValidId(captionId) &&
+        incoming().keys().hasAll(['userId', 'productName', 'headline', 'caption', 'hashtags', 'bestTime', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'productName', 'headline', 'caption', 'hashtags', 'bestTime', 'createdAt']) &&
+        isValidCaption(incoming(), userId);
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(captionId);
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(settingId);
+      allow create: if isOwner(userId) && isValidId(settingId) &&
+        incoming().keys().hasAll(['userId', 'activeHandler', 'emailAlertsEnabled', 'smsAlertsEnabled', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'activeHandler', 'emailAlertsEnabled', 'smsAlertsEnabled', 'updatedAt']) &&
+        isValidSettings(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(settingId) &&
+        isValidSettings(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['activeHandler', 'emailAlertsEnabled', 'smsAlertsEnabled', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}
